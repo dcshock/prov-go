@@ -76,7 +76,9 @@ func TestWaitOnTxTimeoutIncludesLastError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	_, err := c.waitOnTx(ctx, hash, 80*time.Millisecond, 10*time.Millisecond)
+	// Expire during the poll sleep, not during a retry that could replace
+	// the NotFound response with a gRPC deadline error.
+	_, err := c.waitOnTx(ctx, hash, 250*time.Millisecond, time.Second)
 	if err == nil || !strings.Contains(err.Error(), hash) || !strings.Contains(err.Error(), "NotFound") {
 		t.Fatalf("got %v", err)
 	}
